@@ -69,6 +69,10 @@
                   url: https://money.${PUBLIC_TOP_DOMAIN}
                   description: Personal finance tracker
                   icon: mdi:wallet-outline
+                - title: Trip
+                  url: https://trip.${PUBLIC_TOP_DOMAIN}
+                  description: Travel assistant
+                  icon: mdi:airplane
                 - title: Notes
                   url: https://notes.${PUBLIC_TOP_DOMAIN}
                   description: Note assistant

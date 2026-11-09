@@ -59,6 +59,15 @@ endpoints:
       - "[BODY].status == ok"
     alerts:
       - type: pushover
+  - name: Trip
+    url: https://trip.${PUBLIC_TOP_DOMAIN}/api/health
+    interval: 1m
+    group: 40 - External
+    conditions:
+      - "[STATUS] == 200"
+      - "[BODY].status == ok"
+    alerts:
+      - type: pushover
   - name: Business card
     url: https://petr.${PUBLIC_TOP_DOMAIN}
     interval: 1m

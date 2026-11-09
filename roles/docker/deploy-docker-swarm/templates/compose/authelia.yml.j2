@@ -3,7 +3,9 @@
     networks:
       - local_net
     image: docker.io/library/redis:alpine
-    command: --save 60 1 --loglevel warning
+    # Append-only file on top of snapshots: sessions written seconds before a
+    # crash or redeploy survive too.
+    command: --save 60 1 --appendonly yes --appendfsync everysec --loglevel warning
     healthcheck:
       test:
         - CMD-SHELL

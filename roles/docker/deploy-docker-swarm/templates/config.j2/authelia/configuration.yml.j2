@@ -52,9 +52,12 @@ access_control:
 session:
   name: authelia_session
   secret: "{{ authelia_session_secret }}"
-  expiration: 12h
-  inactivity: 45m
-  remember_me: 1M
+  # One year whether or not "Remember me" is ticked, and no idle logout.
+  # Sessions live in authelia_redis, which persists to disk, so a restart or
+  # redeploy does not log anyone out.
+  expiration: 1y
+  inactivity: 1y
+  remember_me: 1y
   cookies:
     - domain: "{{ public_top_domain }}"
       authelia_url: "https://auth.{{ public_top_domain }}"

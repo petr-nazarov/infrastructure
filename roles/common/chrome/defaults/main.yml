@@ -1,0 +1,20 @@
+---
+# Google Chrome next to Zen, for what needs a Chromium browser: Claude Code driving a page
+# through the Claude extension. One Chrome profile per Zen login jar, same name and color as
+# the Zen space (zen_contexts in vars/zen_contexts.sops.yml, context_palette in
+# group_vars/all.yml): a context's container, or Personal for the spaces without one
+# (Personal, Communication). A profile starts signed out; start it with
+#   google-chrome-stable --profile-directory=<directory>
+# where the directory is the profile's name for the ones created here (chrome://version
+# shows it for older ones).
+
+# Profiles that existed before under another name: adopted and renamed, their logins kept.
+chrome_profile_aliases:
+  Personal: ["Your Chrome"]
+  Tetrisponse: ["tetrisponse claude"]
+
+# Installed in every profile from the Chrome Web Store by policy and kept updated
+# (Linux only: macOS takes mandatory policies from an MDM profile, not from a file).
+# normal_installed: can be switched off in chrome://extensions but not removed. id -> note.
+chrome_extensions:
+  fcoeoabgfenejglbffodgkkbkcdhcgfn: Claude

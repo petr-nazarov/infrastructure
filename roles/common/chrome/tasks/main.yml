@@ -1,0 +1,95 @@
+---
+# Chrome profiles, one per Zen login jar, and the extensions every profile gets. Local State
+# and Preferences are files Chrome holds in memory and writes back on quit, so when they need
+# a change Chrome is quit, the files written and Chrome started again. Runs after gui_apps
+# installed Chrome and after it was started once.
+- name: Set the Chrome paths for this OS
+  ansible.builtin.set_fact:
+    chrome_darwin: "{{ ansible_facts['os_family'] == 'Darwin' }}"
+    chrome_dir: >-
+      {{ ansible_facts['user_dir'] ~ ('/Library/Application Support/Google/Chrome'
+         if ansible_facts['os_family'] == 'Darwin' else '/.config/google-chrome') }}
+
+- name: Load the contexts
+  ansible.builtin.set_fact:
+    chrome_contexts: >-
+      {{ (lookup('community.sops.sops', playbook_dir + '/vars/zen_contexts.sops.yml') | from_yaml).zen_contexts }}
+
+- name: Create the Chrome policies directory
+  become: true
+  ansible.builtin.file:
+    path: /etc/opt/chrome/policies/managed
+    state: directory
+    mode: "0755"
+  when: not chrome_darwin
+# Takes effect on Chrome's next start
+- name: Write the Chrome policies
+  become: true
+  ansible.builtin.template:
+    src: policies.json.j2
+    dest: /etc/opt/chrome/policies/managed/ansible.json
+    mode: "0644"
+  when: not chrome_darwin
+
+# Dry run first: Chrome is only quit when there is something to change
+- name: Check the Chrome profiles
+  chrome_profiles:
+    user_data_dir: "{{ chrome_dir }}"
+    contexts: "{{ chrome_contexts }}"
+    palette: "{{ context_palette }}"
+    aliases: "{{ chrome_profile_aliases }}"
+  check_mode: true
+  register: chrome_profiles_plan
+
+- name: Update the Chrome profiles
+  when: chrome_profiles_plan.changed and not ansible_check_mode
+  block:
+    # Chrome's main process: the others carry --type=
+    - name: Check whether Chrome is running
+      ansible.builtin.shell: |
+        {% if chrome_darwin %}
+        pgrep -x "Google Chrome"
+        {% else %}
+        for p in $(pgrep -x chrome); do
+          tr '\0' ' ' < /proc/$p/cmdline | grep -q -e '--type=' || echo $p
+        done
+        {% endif %}
+      register: chrome_running
+      changed_when: false
+      failed_when: false
+    - name: Quit Chrome
+      ansible.builtin.shell: |
+        {% if chrome_darwin %}
+        osascript -e 'quit app "Google Chrome"'
+        {% else %}
+        kill -TERM {{ chrome_running.stdout_lines | join(' ') }}
+        {% endif %}
+        for _ in $(seq 60); do
+          {{ 'pgrep -x "Google Chrome"' if chrome_darwin else 'kill -0 ' ~ (chrome_running.stdout_lines | join(' ')) }} >/dev/null 2>&1 || exit 0
+          sleep 0.5
+        done
+        echo "Chrome did not quit within 30 s" >&2
+        exit 1
+      when: chrome_running.stdout | length > 0
+      changed_when: true
+    - name: Write the Chrome profiles
+      chrome_profiles:
+        user_data_dir: "{{ chrome_dir }}"
+        contexts: "{{ chrome_contexts }}"
+        palette: "{{ context_palette }}"
+        aliases: "{{ chrome_profile_aliases }}"
+      register: chrome_profiles_result
+    - name: Show what changed in the Chrome profiles
+      ansible.builtin.debug:
+        msg: "{{ chrome_profiles_result.changes }} -> {{ chrome_profiles_result.profiles }}"
+    - name: Start Chrome again
+      ansible.builtin.command: open -a "Google Chrome"
+      when: chrome_darwin and chrome_running.stdout | length > 0
+      changed_when: true
+    - name: Start Chrome again
+      ansible.builtin.command:
+        argv: [hyprctl, -i, "0", dispatch, 'hl.dsp.exec_cmd("uwsm app -- google-chrome-stable")']
+      when: not chrome_darwin and chrome_running.stdout | length > 0
+      register: chrome_started
+      changed_when: true
+      failed_when: chrome_started.rc != 0 or chrome_started.stdout != 'ok'

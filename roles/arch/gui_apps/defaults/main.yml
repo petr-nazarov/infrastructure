@@ -4,6 +4,7 @@ arch_gui_apps:
   - kitty # the terminal, config in dotfiles
   - ghostty # kept as a fallback terminal
   - zen-browser-bin
+  - google-chrome # for Claude Code driving pages through the Claude extension, profiles in common/chrome
   - opera
   - obsidian
   - voxtype-bin # push-to-talk voice typing, prebuilt (voxtype builds from source)

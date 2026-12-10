@@ -23,3 +23,4 @@ context_palette:
   blue: {hex: "#5b6ea4", container: blue}
   purple: {hex: "#7f46b9", container: purple}
   yellow: {hex: "#d1cf61", container: yellow}
+  orange: {hex: "#e0862f", container: orange}

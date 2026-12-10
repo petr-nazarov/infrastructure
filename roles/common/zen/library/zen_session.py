@@ -17,6 +17,7 @@ options:
   profile: {type: path, required: true, description: Zen profile directory}
   contexts: {type: list, elements: dict, required: true}
   palette: {type: dict, required: true, description: "color name -> {hex, container}"}
+  removed: {type: list, elements: str, description: "names of spaces to delete, with their tabs"}
 """
 
 
@@ -26,6 +27,7 @@ def main():
             profile=dict(type="path", required=True),
             contexts=dict(type="list", elements="dict", required=True),
             palette=dict(type="dict", required=True),
+            removed=dict(type="list", elements="str", default=[]),
         ),
         supports_check_mode=True,
     )
@@ -42,7 +44,8 @@ def main():
     with open(containers_file) as f:
         containers = json.load(f)
     new_session, new_containers, changes = merge_session(
-        session, containers, module.params["contexts"], module.params["palette"])
+        session, containers, module.params["contexts"], module.params["palette"],
+        removed=module.params["removed"])
 
     if changes and not module.check_mode:
         # Next to Zen's own zen-sessions-backup/, one copy per run that changed something

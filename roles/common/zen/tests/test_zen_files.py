@@ -138,6 +138,22 @@ class MergeSession(unittest.TestCase):
         s, _, _ = merge()
         self.assertEqual(s["spaces"][1]["theme"]["gradientColors"][0]["c"], [0x5b, 0x6e, 0xa4])
 
+    def test_removed_space_goes_with_its_tabs_and_container_stays(self):
+        contexts = [{"name": "Personal", "aliases": ["Space"], "color": "white", "container": None}]
+        out, containers, changes = z.merge_session(session(), CONTAINERS, contexts, PALETTE, removed=["Tadam"])
+        self.assertEqual([s["name"] for s in out["spaces"]], ["Personal", "Mine"])
+        self.assertFalse([t for t in out["tabs"] if t.get("zenWorkspace") == "{b}"])
+        self.assertEqual(len(out["tabs"]), 2)
+        self.assertEqual(containers["identities"], CONTAINERS["identities"])
+        self.assertIn("tadam: space removed with 2 tabs", changes)
+        again, _, changes = z.merge_session(out, containers, contexts, PALETTE, removed=["Tadam"])
+        self.assertEqual(changes, [])
+
+    def test_removed_name_that_is_also_a_context_is_refused(self):
+        contexts = [{"name": "Tadam", "color": "blue", "container": "Tadam"}]
+        with self.assertRaises(ValueError):
+            z.merge_session(session(), CONTAINERS, contexts, PALETTE, removed=["tadam"])
+
     def test_idempotent(self):
         s, c, changes = merge()
         self.assertTrue(changes)

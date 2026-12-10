@@ -41,13 +41,20 @@ def main():
     )
     profile = module.params["profile"]
     path = os.path.join(profile, "zen-keyboard-shortcuts.json")
-    if not os.path.exists(path):
+    new, changes = None, []
+    if os.path.exists(path):
+        with open(path) as f:
+            data = json.load(f)
+        new, changes, missing = merge_shortcuts(data, module.params["shortcuts"], module.params["control_is_accel"])
+        if missing:
+            module.warn("Zen has no shortcut with id %s, skipped" % ", ".join(missing))
+    elif os.path.exists(os.path.join(profile, "customKeys.json")):
+        # Zen 1.24 dropped zen-keyboard-shortcuts.json for Firefox's customKeys.json (overrides
+        # only, another format). Not managed yet: the shortcuts stay as they are in Zen.
+        module.warn("This Zen keeps its shortcuts in customKeys.json, which is not managed yet: "
+                    "the Zen shortcuts were left alone")
+    else:
         module.fail_json(msg="%s missing, start Zen once on this profile first" % path)
-    with open(path) as f:
-        data = json.load(f)
-    new, changes, missing = merge_shortcuts(data, module.params["shortcuts"], module.params["control_is_accel"])
-    if missing:
-        module.warn("Zen has no shortcut with id %s, skipped" % ", ".join(missing))
 
     ext_path = os.path.join(profile, "extension-settings.json")
     ext_changes = []

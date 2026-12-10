@@ -202,12 +202,13 @@ def _ensure_container(containers, space, context, palette, changes):
     return ident["userContextId"]
 
 
-def merge_session(session, containers, contexts, palette, now_ms=None, rng=None):
+def merge_session(session, containers, contexts, palette, now_ms=None, rng=None, removed=None):
     """Make the session hold every context as a space, in order, with its pins.
 
     Spaces and containers are matched by name (or alias) and keep their ids. Pins are only
     added: a pinned tab that is not in a context's list is left alone. Spaces that no context
-    names stay, after the managed ones. Returns (session, containers, changes).
+    names stay, after the managed ones, unless removed names them: those go, with every tab
+    in them (their containers stay, and so do the logins). Returns (session, containers, changes).
     """
     now_ms = now_ms if now_ms is not None else int(time.time() * 1000)
     rng = rng or random.Random()
@@ -216,6 +217,18 @@ def merge_session(session, containers, contexts, palette, now_ms=None, rng=None)
     changes = []
     spaces = session.setdefault("spaces", [])
     tabs = session.setdefault("tabs", [])
+
+    wanted = {n.lower() for c in contexts for n in [c["name"]] + list(c.get("aliases") or [])}
+    for name in removed or []:
+        if name.lower() in wanted:
+            raise ValueError("%s is both a context and removed" % name)
+        gone = next((s for s in spaces if (s.get("name") or "").lower() == name.lower()), None)
+        if gone is None:
+            continue
+        closed = [t for t in tabs if t.get("zenWorkspace") == gone["uuid"]]
+        tabs[:] = [t for t in tabs if t.get("zenWorkspace") != gone["uuid"]]
+        spaces[:] = [s for s in spaces if s is not gone]
+        changes.append("%s: space removed with %d tabs" % (gone.get("name"), len(closed)))
 
     managed = []
     for context in contexts:

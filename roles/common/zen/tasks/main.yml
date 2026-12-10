@@ -21,6 +21,7 @@
 - name: Note the Zen contexts and homepage
   ansible.builtin.set_fact:
     zen_contexts: "{{ zen_private.zen_contexts }}"
+    zen_removed_contexts: "{{ zen_private.zen_removed_contexts | default([]) }}"
     zen_prefs: "{{ zen_prefs | combine({'browser.startup.homepage': zen_private.zen_homepage}) }}"
 
 - name: Create the Zen policies directory
@@ -70,6 +71,7 @@
     profile: "{{ zen_profile }}"
     contexts: "{{ zen_contexts }}"
     palette: "{{ context_palette }}"
+    removed: "{{ zen_removed_contexts }}"
   check_mode: true
   register: zen_session_plan
 - name: Check the Zen shortcuts
@@ -116,6 +118,7 @@
         profile: "{{ zen_profile }}"
         contexts: "{{ zen_contexts }}"
         palette: "{{ context_palette }}"
+        removed: "{{ zen_removed_contexts }}"
       register: zen_session_result
     - name: Write the Zen shortcuts
       zen_shortcuts:

@@ -21,7 +21,7 @@ class Infrastructure:
         trufflehog = (
             dag.container()
             .from_("trufflesecurity/trufflehog:latest")
-            .with_mounted_directory("/src", source.without_directory(".git/config").without_directory(".venv"))
+            .with_mounted_directory("/src", source.without_directory(".git").without_directory(".venv"))
             .with_workdir("/src")
             .with_exec(["trufflehog", "filesystem", ".", "--fail"])
         )

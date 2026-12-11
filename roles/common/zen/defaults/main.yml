@@ -17,7 +17,7 @@ zen_prefs:
 # Installed from addons.mozilla.org by policy and kept updated by Zen. normal_installed:
 # they can be switched off in about:addons but not removed. id -> AMO slug.
 zen_extensions:
-  "{446900e4-71c2-419f-a6a7-df9c091e268b}": bitwarden-password-manager
+  "{446900e4-71c2-419f-a6a7-df9c091e268b}": bitwarden-password-manager  # trufflehog:ignore (public AMO add-on id, not a secret)
   uBlock0@raymondhill.net: ublock-origin
   jid1-ZAdIEUB7XOzOJw@jetpack: duckduckgo-for-firefox
   idcac-pub@guus.ninja: istilldontcareaboutcookies

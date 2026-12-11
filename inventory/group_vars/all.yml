@@ -13,7 +13,7 @@ voxtype_initial_prompt: >-
   Docker Swarm, Kubernetes, kubectl, Helm, Terraform, nginx, systemd, GitHub Actions, CI/CD,
   PostgreSQL, Redis, SQLite, Node.js, npm, pnpm, Bun, TypeScript, React, Next.js, Vite,
   Tailwind, Zod, Prisma, Python, FastAPI, Django, pytest, uv, Pydantic, async/await, JSON,
-  YAML, TOML, regex, OAuth, JWT, API, CLI, SSH, localhost, repo, PR.
+  YAML, TOML, regex, OAuth, JWT, API, CLI, SSH, localhost, repo, PR, Kimai, Tetrisponse.
 # One color per context (project), so the same context looks the same everywhere: Zen space
 # themes (common/zen) today, tmux/kitty later. hex is the color; container is the nearest
 # Firefox container color (blue turquoise green yellow orange red pink purple toolbar).
